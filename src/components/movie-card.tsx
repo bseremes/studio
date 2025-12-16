@@ -1,10 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Star } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { getImageUrl } from '@/lib/tmdb';
 import type { Movie } from '@/lib/types';
-import { Badge } from './ui/badge';
 
 interface MovieCardProps {
   movie: Movie;
@@ -13,12 +11,18 @@ interface MovieCardProps {
 export function MovieCard({ movie }: MovieCardProps) {
   const title = movie.title || movie.name;
   const releaseDate = movie.release_date || movie.first_air_date;
+  const formatRuntime = (runtime: number | null) => {
+    if (!runtime) return null;
+    const hours = Math.floor(runtime / 60);
+    const minutes = runtime % 60;
+    return `${hours}h ${minutes}m`;
+  };
 
   return (
     <Link href={`/movie/${movie.id}`} className="group">
-      <Card className="overflow-hidden h-full transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/10">
+      <Card className="overflow-hidden h-full bg-transparent border-none shadow-none rounded-md">
         <CardContent className="p-0">
-          <div className="aspect-[2/3] relative bg-muted">
+          <div className="aspect-[2/3] relative bg-muted rounded-md overflow-hidden">
             {movie.poster_path ? (
               <Image
                 src={getImageUrl(movie.poster_path)!}
@@ -27,18 +31,14 @@ export function MovieCard({ movie }: MovieCardProps) {
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                No Image
+              <div className="flex h-full w-full items-center justify-center text-muted-foreground text-xs">
+                Pas d'image
               </div>
             )}
-             <Badge variant="destructive" className="absolute top-2 right-2 flex items-center gap-1">
-                <Star className="h-3 w-3 fill-current" />
-                <span>{movie.vote_average.toFixed(1)}</span>
-              </Badge>
           </div>
-          <div className="p-3">
-            <h3 className="font-semibold truncate text-sm" title={title}>{title}</h3>
-            <p className="text-xs text-muted-foreground">{new Date(releaseDate || '').getFullYear() || 'N/A'}</p>
+          <div className="pt-2">
+            <h3 className="font-semibold truncate text-sm text-foreground" title={title}>{title}</h3>
+            <p className="text-xs text-muted-foreground">{formatRuntime(movie.runtime) ?? (new Date(releaseDate || '').getFullYear() || 'N/A')}</p>
           </div>
         </CardContent>
       </Card>

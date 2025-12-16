@@ -21,13 +21,21 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     return <ApiKeyError />;
   }
 
+  const resultText = searchResults?.total_results === 1 ? 'résultat' : 'résultats';
+
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8 font-headline tracking-tight">
-        Résultats pour: <span className="text-primary">{query}</span>
-      </h1>
+      <div className="mb-8">
+        <h1 className="text-4xl font-bold font-headline tracking-tight uppercase">
+          {query}
+        </h1>
+        {searchResults && (
+            <p className="text-muted-foreground">{searchResults.total_results} {resultText}</p>
+        )}
+      </div>
+      
       {searchResults && searchResults.results.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-6">
           {searchResults.results.map((movie) => (
             <MovieCard key={movie.id} movie={movie} />
           ))}
