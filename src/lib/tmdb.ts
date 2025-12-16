@@ -1,4 +1,4 @@
-import type { Movie, MovieListResponse } from './types';
+import type { Movie, MovieListResponse, MovieCredits, MovieVideosResponse } from './types';
 
 const TMDB_API_KEY = process.env.TMDB_API_KEY;
 const API_BASE_URL = 'https://api.themoviedb.org/3';
@@ -48,5 +48,18 @@ export async function searchMovies(query: string, page: number = 1): Promise<Mov
 
 export async function getMovieDetails(id: string): Promise<Movie | null> {
   if (!TMDB_API_KEY) return null;
-  return fetchFromTMDB<Movie>(`movie/${id}`);
+  const movie = await fetchFromTMDB<Movie>(`movie/${id}`);
+  if (!movie) return null;
+
+  const credits = await fetchFromTMDB<MovieCredits>(`movie/${id}/credits`);
+  if (credits) {
+    movie.credits = credits;
+  }
+
+  const videos = await fetchFromTMDB<MovieVideosResponse>(`movie/${id}/videos`);
+  if (videos) {
+    movie.videos = videos.results.filter(v => v.site === 'YouTube' && v.type === 'Trailer');
+  }
+
+  return movie;
 }

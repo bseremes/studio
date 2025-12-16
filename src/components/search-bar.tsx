@@ -64,7 +64,7 @@ export function SearchBar() {
               ref={inputRef}
               value={query}
               onChange={handleInputChange}
-              placeholder="Rechercher un film..."
+              placeholder="Rechercher un film, un réalisateur, un acteur"
               className="pl-9 w-full"
             />
             {isPending && (
